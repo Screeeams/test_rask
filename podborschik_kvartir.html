@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Подборщик новостроек бизнес- и премиум-класса</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --primary: #1b365d;
+      --primary-hover: #142947;
+      --accent: #2563eb;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #991b1b;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --biz-bg: #e0f2fe;
+      --biz-text: #075985;
+      --prem-bg: #fef3c7;
+      --prem-text: #92400e;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      color: var(--primary);
+      line-height: 1.25;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .field select,
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 15px;
+      color: var(--text);
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .field select:focus,
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .field input.invalid,
+    .field select.invalid {
+      border-color: #dc2626;
+      background-color: #fffafa;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .actions {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 22px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #eef2f6;
+      color: var(--text);
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 14px;
+    }
+
+    .error-box ul {
+      margin: 6px 0 0 18px;
+      padding: 0;
+    }
+
+    .results-section {
+      display: none;
+    }
+
+    .results-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .results-header h2 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--primary);
+    }
+
+    .results-meta {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .disclaimer {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      margin-bottom: 18px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 19px;
+      color: var(--primary);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-business {
+      background: var(--biz-bg);
+      color: var(--biz-text);
+    }
+
+    .badge-premium {
+      background: var(--prem-bg);
+      color: var(--prem-text);
+    }
+
+    .price-block {
+      text-align: right;
+    }
+
+    .price-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .price-total {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .price-sqm {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 20px;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    .detail-item strong {
+      color: #374151;
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-bottom: 2px;
+    }
+
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+
+    .card-footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .card-footer a:hover {
+      text-decoration: underline;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .empty-state h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: var(--primary);
+    }
+
+    .empty-state p {
+      margin: 0 0 10px;
+      font-size: 14.5px;
+    }
+
+    .empty-state ul {
+      margin: 8px 0 0 18px;
+      padding: 0;
+      font-size: 14px;
+      color: #374151;
+    }
+
+    .footer-note {
+      margin-top: 28px;
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 720px) {
+      .form-grid,
+      .details-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .price-block {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Подборщик новостроек бизнес- и премиум-класса</h1>
+      <p>Локальный расчёт на основе проверенной таблицы из 15 строящихся ЖК (214-ФЗ, квартиры; дата проверки данных: 10.12.2026)</p>
+    </header>
+
+    <section class="panel">
+      <form id="searchForm" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="city">Город</label>
+            <select id="city" name="city">
+              <option value="">— Выберите город —</option>
+              <option value="Сочи">Сочи</option>
+              <option value="Москва">Москва</option>
+              <option value="Санкт-Петербург">Санкт-Петербург</option>
+            </select>
+            <span class="hint">В базе по 5 проверенных ЖК в каждом городе</span>
+          </div>
+
+          <div class="field">
+            <label for="budget">Бюджет на квартиру, ₽</label>
+            <input
+              id="budget"
+              name="budget"
+              type="text"
+              inputmode="decimal"
+              placeholder="Например, 24 000 000"
+              autocomplete="off"
+            />
+            <span class="hint">Положительное число в рублях</span>
+          </div>
+
+          <div class="field">
+            <label for="area">Желаемая площадь, м²</label>
+            <input
+              id="area"
+              name="area"
+              type="text"
+              inputmode="decimal"
+              placeholder="Например, 50"
+              autocomplete="off"
+            />
+            <span class="hint">Положительное число, можно дробное (например, 45.5)</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary">Подобрать ЖК</button>
+          <button type="button" id="resetBtn" class="btn-secondary">Сбросить</button>
+        </div>
+
+        <div id="errorBox" class="error-box" role="alert"></div>
+      </form>
+    </section>
+
+    <section id="resultsSection" class="results-section" aria-live="polite">
+      <div class="results-header">
+        <h2 id="resultsTitle">Результаты подбора</h2>
+        <div id="resultsMeta" class="results-meta"></div>
+      </div>
+
+      <div class="disclaimer">
+        <strong>Важно:</strong> расчёт ориентировочный (выполнен по формуле «желаемая площадь × минимальная цена за м²»). Наличие квартиры нужной площади в выбранном корпусе и её фактическую стоимость необходимо уточнять у застройщика.
+      </div>
+
+      <div id="resultsContainer"></div>
+    </section>
+
+    <p class="footer-note">
+      Источники данных: ЕИСЖС наш.дом.рф, Домклик, Авито Новостройки. Все 15 объектов — строящиеся дома по 214-ФЗ со статусом «квартиры».
+    </p>
+  </div>
+
+  <script>
+    const COMPLEXES = [
+      // Сочи
+      {
+        city: "Сочи",
+        name: "ЖК «Лестория»",
+        developer: "ГК «Неометрия» (ООО «СЗ Родина»)",
+        district: "Адлерский (мкр. Кудепста)",
+        segment: "Бизнес",
+        minPricePerSqm: 350160,
+        completion: "IV кв. 2026 (строящийся этап 2, ID дома 53457; ключи 30.06.2027; есть сданные корпуса II кв. 2026)",
+        priceSourceLabel: "Авито Новостройки (карточка ЖК)",
+        priceSourceUrl: "https://zhk-lestoriya-sochi.avito.ru/",
+        pdSourceLabel: "Проектная декларация наш.дом.рф (ID 53457)",
+        pdSourceUrl: "https://xn--80az8a.xn--d1aqf.xn--p1ai/%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D1%8B/%D0%BA%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B5%D0%BA/%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82/53457"
+      },
+      {
+        city: "Сочи",
+        name: "ЖК «Светский лес»",
+        developer: "ГК «ТОЧНО» (ООО «СЗ Новые Технологии»)",
+        district: "Центральный",
+        segment: "Бизнес",
+        minPricePerSqm: 381761,
+        completion: "II кв. 2028 (Литер 1, ID дома 58427 — цена по 3-комн. 80 м² от застройщика; весь ЖК: II–IV кв. 2028)",
+        priceSourceLabel: "Домклик (планировки от застройщика, Литер 1)",
+        priceSourceUrl: "https://krasnodar.domclick.ru/complexes/zhk-svetskii-les-sochi__120599/planirovki",
+        pdSourceLabel: "Проектная декларация наш.дом.рф (ID 58427)",
+        pdSourceUrl: "https://xn--80az8a.xn--d1aqf.xn--p1ai/%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D1%8B/%D0%BA%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B5%D0%BA/%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82/58427"
+      },
+      {
+        city: "Сочи",
+        name: "ЖК «Луиджи»",
+        developer: "ГК «ТОЧНО» (ООО «СЗ Новые Технологии»)",
+        district: "Центральный",
+        segment: "Бизнес",
+        minPricePerSqm: 453900,
+        completion: "IV кв. 2028 (Литеры 7 и 10, ID дома 58423 и 58424; единый срок ввода 31.12.2028)",
+        priceSourceLabel: "Авито Новостройки (карточка ЖК)",
+        priceSourceUrl: "https://zhk-luidzhi-sochi.avito.ru/",
+        pdSourceLabel: "Проектная декларация наш.дом.рф (ID 58423)",
+        pdSourceUrl: "https://xn--80az8a.xn--d1aqf.xn--p1ai/%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D1%8B/%D0%BA%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B5%D0%BA/%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82/58423"
+      },
+      {
+        city: "Сочи",
+        name: "ЖК «OLIVIA» (Оливия)",
+        developer: "ГК «Альпика Групп» (ООО «СЗ Конди»)",
+        district: "Адлерский",
+        segment: "Бизнес",
+        minPricePerSqm: 555000,
+        completion: "IV кв. 2026 (строящийся корпус, ID дома 50380; весь ЖК: IV кв. 2024 — IV кв. 2026, есть сданные корпуса)",
+        priceSourceLabel: "Авито Новостройки (карточка ЖК)",
+        priceSourceUrl: "https://zhk-olivia-sochi.avito.ru/",
+        pdSourceLabel: "Проектная декларация наш.дом.рф (ID 50380)",
+        pdSourceUrl: "https://xn--80az8a.xn--d1aqf.xn--p1ai/%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D1%8B/%D0%BA%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B5%D0%BA/%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82/50380"
+      },
+      {
+        city: "Сочи",
+        name: "Клубный дом «Моретта»",
+        developer: "ГК «Неометрия» (ООО «СЗ ЮЭС»)",
+        district: "Центральный",
+        segment: "Премиум",
+        minPricePerSqm: 804200,
+        completion: "IV кв. 2027 (ID дома 65955, ПД №23-003164 от 03.12.2026; в ЕИСЖС класс — Элитный)",
+        priceSourceLabel: "Авито Новостройки (карточка ЖК)",
+        priceSourceUrl: "https://zhk-moretta-sochi.avito.ru/",
+        pdSourceLabel: "Проектная декларация наш.дом.рф (ID 65955)",
+        pdSourceUrl: "https://xn--80az8a.xn--d1aqf.xn--p1ai/%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D1%8B/%D0%BA%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B5%D0%BA/%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82/65955"
+      },
+
+      // Москва
+      {
+        city: "Москва",
+        name: "ЖК «МОМЕНТС» (Moments)",
+        developer: "Forma (ООО «СЗ Созвездие»)",
+        district: "Щукино (СЗАО)",
+        segment: "Бизнес",
+        minPricePerSqm: 422000,
+        completion: "I кв. 2027 (строящийся корпус, ID дома 53988; ПД №77-002916 от 04.12.2026)",
+        priceSourceLabel: "ЕИСЖС наш.дом.рф (витрина квартир и ПД, ID 53988)",
+        priceSourceUrl: "https://xn--80az8a.xn--d1aqf.xn--p1ai/%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D1%8B/%D0%BA%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B5%D0%BA/%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82/53988",
+        pdSourceLabel: null,
+        pdSourceUrl: null
+      },
+      {
+        city: "Москва",
+        name: "ЖК «Левел Павелецкая Сити»",
+        developer: "Level Group (ООО «СЗ Дубининская 59»)",
+        district: "Даниловский (ЮАО)",
+        segment: "Бизнес",
+        minPricePerSqm: 520000,
+        completion: "IV кв. 2027 (строящийся корпус, ID дома 61714; ПД №77-003105 от 08.11.2026)",
+        priceSourceLabel: "ЕИСЖС наш.дом.рф (витрина квартир и ПД, ID 61714)",
+        priceSourceUrl: "https://xn--80az8a.xn--d1aqf.xn--p1ai/%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D1%8B/%D0%BA%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B5%D0%BA/%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82/61714",
+        pdSourceLabel: null,
+        pdSourceUrl: null
+      },
+      {
+        city: "Москва",
+        name: "ЖК «ПЕЙВ» (PAVE)",
+        developer: "Forma (ООО «СЗ Грани»)",
+        district: "Даниловский (ЮАО)",
+        segment: "Бизнес",
+        minPricePerSqm: 629000,
+        completion: "IV кв. 2028 (строящийся корпус, ID дома 64244; ПД №77-003160 от 09.12.2026)",
+        priceSourceLabel: "ЕИСЖС наш.дом.рф (витрина квартир и ПД, ID 64244)",
+        priceSourceUrl: "https://xn--80az8a.xn--d1aqf.xn--p1ai/%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D1%8B/%D0%BA%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B5%D0%BA/%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82/64244",
+        pdSourceLabel: null,
+        pdSourceUrl: null
+      },
+      {
+        city: "Москва",
+        name: "ЖК «Primavera» (Квартал «Беллини»)",
+        developer: "ООО «СЗ Стадион «Спартак»",
+        district: "Покровское-Стрешнево (СЗАО)",
+        segment: "Премиум",
+        minPricePerSqm: 644000,
+        completion: "IV кв. 2028 (Квартал «Беллини», ID дома 63029; ПД №77-003134 от 08.12.2026)",
+        priceSourceLabel: "ЕИСЖС наш.дом.рф (витрина квартир и ПД, ID 63029)",
+        priceSourceUrl: "https://xn--80az8a.xn--d1aqf.xn--p1ai/%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D1%8B/%D0%BA%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B5%D0%BA/%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82/63029",
+        pdSourceLabel: null,
+        pdSourceUrl: null
+      },
+      {
+        city: "Москва",
+        name: "ЖК «АУРУС Резиденции»",
+        developer: "Страна Девелопмент (ООО «СЗ Страна Сити»)",
+        district: "Пресненский (ЦАО)",
+        segment: "Премиум",
+        minPricePerSqm: 896000,
+        completion: "IV кв. 2031 (ID дома 70095; ПД №77-003288 от 07.12.2026)",
+        priceSourceLabel: "ЕИСЖС наш.дом.рф (витрина квартир и ПД, ID 70095)",
+        priceSourceUrl: "https://xn--80az8a.xn--d1aqf.xn--p1ai/%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D1%8B/%D0%BA%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B5%D0%BA/%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82/70095",
+        pdSourceLabel: null,
+        pdSourceUrl: null
+      },
+
+      // Санкт-Петербург
+      {
+        city: "Санкт-Петербург",
+        name: "ЖК «Цивилизация на Неве»",
+        developer: "Группа «ЛСР» (ООО «ЛСР. Недвижимость-СЗ»)",
+        district: "Невский",
+        segment: "Бизнес",
+        minPricePerSqm: 292000,
+        completion: "III кв. 2027 (строящийся корпус, ID дома 10228; ключи 30.09.2028; ПД №78-001000 от 09.11.2026)",
+        priceSourceLabel: "ЕИСЖС наш.дом.рф (витрина квартир и ПД, ID 10228)",
+        priceSourceUrl: "https://xn--80az8a.xn--d1aqf.xn--p1ai/%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D1%8B/%D0%BA%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B5%D0%BA/%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82/10228",
+        pdSourceLabel: null,
+        pdSourceUrl: null
+      },
+      {
+        city: "Санкт-Петербург",
+        name: "ЖК «Шкиперский 19»",
+        developer: "ПИК (ООО «СЗ Москворецкий Дом»)",
+        district: "Василеостровский",
+        segment: "Бизнес",
+        minPricePerSqm: 371000,
+        completion: "II кв. 2027 (строящийся корпус, ID дома 61394; ПД №78-002083 от 09.11.2026)",
+        priceSourceLabel: "ЕИСЖС наш.дом.рф (витрина квартир и ПД, ID 61394)",
+        priceSourceUrl: "https://xn--80az8a.xn--d1aqf.xn--p1ai/%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D1%8B/%D0%BA%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B5%D0%BA/%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82/61394",
+        pdSourceLabel: null,
+        pdSourceUrl: null
+      },
+      {
+        city: "Санкт-Петербург",
+        name: "ЖК «Акватория»",
+        developer: "ГК «ПСК» (ООО «СЗ Престиж»)",
+        district: "Приморский (Выборгская наб., 61А)",
+        segment: "Премиум",
+        minPricePerSqm: 449000,
+        completion: "II кв. 2029 (ID дома 74058; ПД №78-002226 от 19.11.2026; в ЕИСЖС класс — Элитный)",
+        priceSourceLabel: "ЕИСЖС наш.дом.рф (витрина квартир и ПД, ID 74058)",
+        priceSourceUrl: "https://xn--80az8a.xn--d1aqf.xn--p1ai/%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D1%8B/%D0%BA%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B5%D0%BA/%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82/74058",
+        pdSourceLabel: null,
+        pdSourceUrl: null
+      },
+      {
+        city: "Санкт-Петербург",
+        name: "Клубный дом «Визионер»",
+        developer: "Группа RBI (ООО «СЗ Эр-Би-Ай - Восток»)",
+        district: "Петроградский",
+        segment: "Премиум",
+        minPricePerSqm: 470460,
+        completion: "III кв. 2028 (ID дома 67414, ПД №78-002145 от 01.12.2026; единый срок всех 3 корпусов; в ЕИСЖС класс — Элитный)",
+        priceSourceLabel: "Авито Новостройки (карточка ЖК)",
+        priceSourceUrl: "https://zhk-klubnyy-dom-vizioner-sankt-peterburg.avito.ru/",
+        pdSourceLabel: "Проектная декларация наш.дом.рф (ID 67414)",
+        pdSourceUrl: "https://xn--80az8a.xn--d1aqf.xn--p1ai/%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D1%8B/%D0%BA%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B5%D0%BA/%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82/67414"
+      },
+      {
+        city: "Санкт-Петербург",
+        name: "ЖК «Башни Элемент»",
+        developer: "Element Development (ООО «СЗ Элемент 3»)",
+        district: "Василеостровский",
+        segment: "Бизнес",
+        minPricePerSqm: 475000,
+        completion: "II кв. 2028 (строящийся корпус, ID дома 62342; ПД №78-002092 от 10.11.2026)",
+        priceSourceLabel: "ЕИСЖС наш.дом.рф (витрина квартир и ПД, ID 62342)",
+        priceSourceUrl: "https://xn--80az8a.xn--d1aqf.xn--p1ai/%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D1%8B/%D0%BA%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B5%D0%BA/%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82/62342",
+        pdSourceLabel: null,
+        pdSourceUrl: null
+      }
+    ];
+
+    const form = document.getElementById("searchForm");
+    const cityInput = document.getElementById("city");
+    const budgetInput = document.getElementById("budget");
+    const areaInput = document.getElementById("area");
+    const resetBtn = document.getElementById("resetBtn");
+    const errorBox = document.getElementById("errorBox");
+    const resultsSection = document.getElementById("resultsSection");
+    const resultsTitle = document.getElementById("resultsTitle");
+    const resultsMeta = document.getElementById("resultsMeta");
+    const resultsContainer = document.getElementById("resultsContainer");
+
+    const currencyFmt = new Intl.NumberFormat("ru-RU", {
+      maximumFractionDigits: 0
+    });
+
+    const areaFmt = new Intl.NumberFormat("ru-RU", {
+      maximumFractionDigits: 2
+    });
+
+    function formatRub(value) {
+      return currencyFmt.format(Math.round(value)) + " ₽";
+    }
+
+    function parsePositiveNumber(rawValue) {
+      const cleaned = rawValue.trim().replace(/\s+/g, "").replace(",", ".");
+      if (cleaned === "") {
+        return { valid: false, reason: "empty" };
+      }
+      if (!/^-?\d+(\.\d+)?$/.test(cleaned)) {
+        return { valid: false, reason: "format" };
+      }
+      const num = Number(cleaned);
+      if (!Number.isFinite(num) || num <= 0) {
+        return { valid: false, reason: "non_positive" };
+      }
+      return { valid: true, value: num };
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function clearErrors() {
+      errorBox.style.display = "none";
+      errorBox.innerHTML = "";
+      cityInput.classList.remove("invalid");
+      budgetInput.classList.remove("invalid");
+      areaInput.classList.remove("invalid");
+    }
+
+    function showErrors(messages) {
+      errorBox.innerHTML =
+        "<strong>Проверьте введённые данные:</strong><ul>" +
+        messages.map((m) => "<li>" + escapeHtml(m) + "</li>").join("") +
+        "</ul>";
+      errorBox.style.display = "block";
+      resultsSection.style.display = "none";
+    }
+
+    function pluralizeObjects(n) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return "ЖК";
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "ЖК";
+      return "ЖК";
+    }
+
+    function renderResults(city, budget, area) {
+      const cityComplexes = COMPLEXES.filter((item) => item.city === city).map((item) => ({
+        ...item,
+        estimatedCost: item.minPricePerSqm * area
+      }));
+
+      cityComplexes.sort((a, b) => a.estimatedCost - b.estimatedCost);
+
+      const matched = cityComplexes.filter((item) => item.estimatedCost <= budget);
+      const topThree = matched.slice(0, 3);
+
+      resultsSection.style.display = "block";
+      resultsMeta.textContent =
+        city + " • Бюджет до " + formatRub(budget) + " • Площадь " + areaFmt.format(area) + " м²";
+
+      if (topThree.length === 0) {
+        resultsTitle.textContent = "Подходящих ЖК не найдено";
+        const cheapest = cityComplexes[0];
+        const minNeededBudget = Math.ceil(cheapest.estimatedCost);
+        const maxAreaForBudget = Math.floor((budget / cheapest.minPricePerSqm) * 10) / 10;
+
+        resultsContainer.innerHTML = `
+          <div class="empty-state">
+            <h3>В городе ${escapeHtml(city)} нет ЖК, укладывающихся в заданный бюджет</h3>
+            <p>
+              Самый доступный объект в проверенной таблице для этого города —
+              <strong>${escapeHtml(cheapest.name)}</strong> (${formatRub(cheapest.minPricePerSqm)}/м²).
+              Для площади <strong>${areaFmt.format(area)} м²</strong> его расчётная стоимость составляет
+              <strong>${formatRub(cheapest.estimatedCost)}</strong>.
+            </p>
+            <p>Что можно изменить, чтобы увидеть варианты:</p>
+            <ul>
+              <li>увеличить бюджет минимум до <strong>${formatRub(minNeededBudget)}</strong>;</li>
+              <li>${
+                maxAreaForBudget >= 1
+                  ? `уменьшить желаемую площадь до <strong>${areaFmt.format(maxAreaForBudget)} м²</strong> или меньше;`
+                  : "уменьшить желаемую площадь и увеличить бюджет;"
+              }</li>
+              <li>выбрать другой город с более низким порогом входа.</li>
+            </ul>
+          </div>
+        `;
+        return;
+      }
+
+      if (matched.length > 3) {
+        resultsTitle.textContent = `Найдено ${matched.length} ${pluralizeObjects(matched.length)} — показаны 3 самых дешёвых`;
+      } else {
+        resultsTitle.textContent = `Подобрано вариантов: ${topThree.length}`;
+      }
+
+      const cardsHtml = topThree
+        .map((item) => {
+          const badgeClass = item.segment === "Премиум" ? "badge-premium" : "badge-business";
+          const secondaryLink = item.pdSourceUrl
+            ? `<a href="${escapeHtml(item.pdSourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.pdSourceLabel)} ↗</a>`
+            : "";
+
+          return `
+            <article class="card">
+              <div class="card-top">
+                <div class="card-title-wrap">
+                  <h3 class="card-title">${escapeHtml(item.name)}</h3>
+                  <span class="badge ${badgeClass}">${escapeHtml(item.segment)}</span>
+                </div>
+                <div class="price-block">
+                  <div class="price-label">Расчётная стоимость (${areaFmt.format(area)} м²)</div>
+                  <div class="price-total">${formatRub(item.estimatedCost)}</div>
+                  <div class="price-sqm">Стартовая цена: от ${formatRub(item.minPricePerSqm)} / м²</div>
+                </div>
+              </div>
+
+              <div class="details-grid">
+                <div class="detail-item">
+                  <strong>Застройщик</strong>
+                  ${escapeHtml(item.developer)}
+                </div>
+                <div class="detail-item">
+                  <strong>Район</strong>
+                  ${escapeHtml(item.district)}
+                </div>
+                <div class="detail-item">
+                  <strong>Класс</strong>
+                  ${escapeHtml(item.segment)}
+                </div>
+                <div class="detail-item">
+                  <strong>Срок сдачи</strong>
+                  ${escapeHtml(item.completion)}
+                </div>
+              </div>
+
+              <div class="card-footer">
+                <a href="${escapeHtml(item.priceSourceUrl)}" target="_blank" rel="noopener noreferrer">
+                  Источник: ${escapeHtml(item.priceSourceLabel)} ↗
+                </a>
+                ${secondaryLink}
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      resultsContainer.innerHTML = `<div class="cards">${cardsHtml}</div>`;
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      clearErrors();
+
+      const errors = [];
+      const city = cityInput.value.trim();
+      const budgetParsed = parsePositiveNumber(budgetInput.value);
+      const areaParsed = parsePositiveNumber(areaInput.value);
+
+      if (!city) {
+        cityInput.classList.add("invalid");
+        errors.push("Выберите город из списка.");
+      }
+
+      if (!budgetParsed.valid) {
+        budgetInput.classList.add("invalid");
+        if (budgetParsed.reason === "empty") {
+          errors.push("Введите бюджет на квартиру в рублях (поле не может быть пустым).");
+        } else if (budgetParsed.reason === "non_positive") {
+          errors.push("Бюджет должен быть больше нуля (нули и отрицательные числа не допускаются).");
+        } else {
+          errors.push("Введите корректный числовой бюджет (например, 24000000).");
+        }
+      }
+
+      if (!areaParsed.valid) {
+        areaInput.classList.add("invalid");
+        if (areaParsed.reason === "empty") {
+          errors.push("Введите желаемую площадь в м² (поле не может быть пустым).");
+        } else if (areaParsed.reason === "non_positive") {
+          errors.push("Площадь должна быть больше нуля (нули и отрицательные числа не допускаются).");
+        } else {
+          errors.push("Введите корректную числовую площадь в м² (например, 50 или 45.5).");
+        }
+      }
+
+      if (errors.length > 0) {
+        showErrors(errors);
+        return;
+      }
+
+      renderResults(city, budgetParsed.value, areaParsed.value);
+    });
+
+    resetBtn.addEventListener("click", function () {
+      form.reset();
+      clearErrors();
+      resultsSection.style.display = "none";
+      resultsContainer.innerHTML = "";
+    });
+  </script>
+</body>
+</html>
